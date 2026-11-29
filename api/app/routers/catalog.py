@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api", tags=["Справочники"])
 
 @router.get("/clubs", response_model=list[Club], summary="Клубы")
 def list_clubs(session: SessionDep):
-    return session.scalars(select(ClubModel)).order_by(ClubModel.name).all()
+    return session.scalars(select(ClubModel).order_by(ClubModel.name)).all()
 
 
 @router.get(
@@ -22,6 +22,19 @@ def list_clubs(session: SessionDep):
 )
 def get_club(club_id: int, session: SessionDep):
     club = session.get(ClubModel, club_id)
+    if club is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Клуб не найден")
+    return club
+
+
+@router.get(
+    "/clubs/slug/{slug}",
+    response_model=Club,
+    responses={404: {"model": ErrorResponse, "description": "Клуб не найден"}},
+    summary="Клуб по slug",
+)
+def get_club_by_slug(slug: str, session: SessionDep):
+    club = session.scalars(select(ClubModel).where(ClubModel.slug == slug)).first()
     if club is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Клуб не найден")
     return club
