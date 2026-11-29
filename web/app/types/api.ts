@@ -1,6 +1,8 @@
 export interface Club {
   id: number
   name: string
+  slug: string
+  description: string
 }
 
 export interface Room {

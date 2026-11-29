@@ -6,6 +6,8 @@ class Club(BaseModel):
 
     id: int
     name: str
+    slug: str = Field(examples=["chess"])
+    description: str = Field(examples=["Турниры и разборы партий"])
 
 
 class Room(BaseModel):
