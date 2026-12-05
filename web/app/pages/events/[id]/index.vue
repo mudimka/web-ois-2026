@@ -16,6 +16,9 @@ if (error.value) {
   })
 }
 
+const user = useUser()
+const canManage = computed(() => !!event.value && canManageEvent(user.value, event.value))
+
 const STATUS: Record<string, string> = {
   pending: 'На модерации',
   rejected: 'Отклонено',
@@ -66,5 +69,8 @@ useSeoMeta({
     <p class="event__description">{{ event.description }}</p>
 
     <RegisterButton v-if="event.status === 'published'" :event="event" @changed="refresh()" />
+    <NuxtLink v-if="canManage" :to="`/events/${event.id}/edit`" class="button button--ghost">Изменить</NuxtLink>
+
+    <ParticipantList v-if="canManage" :event-id="event.id" />
   </article>
 </template>
