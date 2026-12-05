@@ -9,10 +9,8 @@ const password = ref('')
 const error = ref('')
 const pending = ref(false)
 
-const next = computed(() => {
-  const value = String(route.query.next ?? '/')
-  return value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') ? value : '/'
-})
+const next = computed(() => safeNext(route.query.next))
+const registerLink = computed(() => ({ path: '/register', query: route.query.next ? { next: next.value } : {} }))
 
 async function submit() {
   error.value = ''
@@ -48,5 +46,6 @@ useSeoMeta({ title: 'Вход', robots: 'noindex' })
     </label>
     <p v-if="error" class="form__error" role="alert">{{ error }}</p>
     <button class="button" :disabled="pending">{{ pending ? 'Входим…' : 'Войти' }}</button>
+    <p class="form__hint">Нет аккаунта? <NuxtLink :to="registerLink">Зарегистрироваться</NuxtLink></p>
   </form>
 </template>

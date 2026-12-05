@@ -49,3 +49,19 @@ export interface MyRegistration {
   club: Club
   room: Room
 }
+
+export interface Participant {
+  user_id: number
+  full_name: string
+  created_at: string
+}
+
+export interface EventPayload {
+  title: string
+  description: string
+  club_id: number | null
+  room_id: number | null
+  starts_at: string
+  ends_at: string
+  capacity: number
+}
