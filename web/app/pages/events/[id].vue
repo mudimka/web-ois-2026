@@ -20,7 +20,16 @@ const STATUS: Record<string, string> = {
   pending: 'На модерации',
   rejected: 'Отклонено',
   cancelled: 'Отменено',
+  closed: 'Запись закрыта',
 }
+
+// статус приходит и из потока: отменили или отклонили - кнопка записи пропадает без перезагрузки
+const status = useEventStatus(() => event.value ?? { id: 0, status: '' })
+const live = useLiveSeats()
+watch(() => live.value[Number(route.params.id)], (next) => {
+  if (next?.status === 'published' && next.free_seats !== event.value?.free_seats) refresh()
+}, { immediate: true })
+const viewers = useViewers(() => route.params.id as string, () => status.value === 'published')
 
 const when = computed(() =>
     event.value ? `${formatDate(event.value.starts_at)}, ${formatTimeRange(event.value.starts_at, event.value.ends_at)}` : '',
@@ -63,6 +72,9 @@ useSeoMeta({
 
     <p class="event__description">{{ event.description }}</p>
 
-    <RegisterButton v-if="event.status === 'published'" :event="event" @changed="refresh()" />
+    <p v-if="viewers !== null" class="event__viewers">Сейчас смотрят: {{ viewers }}</p>
+
+    <RegisterButton v-if="status === 'published'" :event="event" @changed="refresh()" />
+    <p v-else class="event__closed">{{ STATUS[status] ?? 'Запись закрыта' }}</p>
   </article>
 </template>
